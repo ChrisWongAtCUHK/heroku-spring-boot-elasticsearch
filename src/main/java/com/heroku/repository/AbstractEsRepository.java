@@ -35,40 +35,37 @@ public abstract class AbstractEsRepository<T extends EsDocument> {
   /**
    * 建立 Index
    * 
-   * @throws IOException
    */
-  public void createIndex() throws IOException {
+  public void createIndex() {
     var request = new CreateIndexRequest.Builder()
         .index(indexName)
         .build();
-    client.indices().create(request);
+    execute(() -> client.indices().create(request));
   }
 
   /**
    * 刪除 Index
    * 
-   * @throws IOException
    */
-  public void deleteIndex() throws IOException {
+  public void deleteIndex() {
     var request = new DeleteIndexRequest.Builder()
         .index(indexName)
         .build();
-    client.indices().delete(request);
+    execute(() -> client.indices().delete(request));
   }
 
   /**
    * 建立 Document
    * 
    * @param document
-   * @throws IOException
    */
-  public void insert(T document) throws IOException {
+  public void insert(T document) {
     var createReq = new CreateRequest.Builder<T>()
         .index(indexName)
         .id(document.getId())
         .document(document)
         .build();
-    client.create(createReq);
+    execute(() -> client.create(createReq));
   }
 
   /**
@@ -76,14 +73,13 @@ public abstract class AbstractEsRepository<T extends EsDocument> {
    * 
    * @param id
    * @return
-   * @throws IOException
    */
-  public T findById(String id) throws IOException {
+  public T findById(String id) {
     var getReq = new GetRequest.Builder()
         .index(indexName)
         .id(id)
         .build();
-    var getRes = client.get(getReq, docClz);
+    var getRes = execute(() -> client.get(getReq, docClz));
 
     return getRes.source();
   }
@@ -92,38 +88,35 @@ public abstract class AbstractEsRepository<T extends EsDocument> {
    * 更新 Document
    * 
    * @param document
-   * @throws IOException
    */
-  public void save(T document) throws IOException {
+  public void save(T document) {
     var indexReq = new IndexRequest.Builder<T>()
         .index(indexName)
         .id(document.getId())
         .document(document)
         .build();
-    client.index(indexReq);
+    execute(() -> client.index(indexReq));
   }
 
   /**
    * 刪除 Document
    * 
    * @param id
-   * @throws IOException
    */
-  public void deleteById(String id) throws IOException {
+  public void deleteById(String id) {
     var deleteReq = new DeleteRequest.Builder()
         .index(indexName)
         .id(id)
         .build();
-    client.delete(deleteReq);
+    execute(() -> client.delete(deleteReq));
   }
 
   /**
    * 批次建立 Document
    * 
    * @param documents
-   * @throws IOException
    */
-  public void insert(Collection<T> documents) throws IOException {
+  public void insert(Collection<T> documents) {
     List<BulkOperation> bulkCreateOperations = documents.stream()
         .map(doc -> {
           var createOp = new CreateOperation.Builder<T>()
@@ -140,6 +133,22 @@ public abstract class AbstractEsRepository<T extends EsDocument> {
         .index(indexName)
         .operations(bulkCreateOperations)
         .build();
-    client.bulk(bulkReq);
+    execute(() -> client.bulk(bulkReq));
+  }
+
+  /**
+   * 例外處理
+   * 
+   * @param <V>
+   * @param supplier
+   * @return
+   */
+  private <V> V execute(IOSupplier<V> supplier) {
+    try {
+      return supplier.get();
+    } catch (IOException e) {
+      // 範例為求方便，只簡單做例外處理
+      throw new RuntimeException(e);
+    }
   }
 }
