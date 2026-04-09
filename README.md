@@ -4,6 +4,13 @@
 ```
 docker run -p 9200:9200 -p 9300:9300 -e "discovery.type=single-node" docker.elastic.co/elasticsearch/elasticsearch:8.15.0
 ```
+```
+docker exec -it <container_id> bin/elasticsearch-reset-password -u elastic
+```
+```
+curl -u elastic:<password> -k https://localhost:9200
+
+```
 
 # [【Elasticsearch】使用 Java API Client 建立搜尋條件與排序方式](https://ithelp.ithome.com.tw/articles/10339218)
   
@@ -85,3 +92,5 @@ GET http://localhost:5000/students
 - 第一排序方式為依操行分數遞減
 - 第二排序方式為依名字遞增
 - 分頁方式為取前 30 筆資料
+
+# [【Elasticsearch】使用 Java API Client 完成簡易搜尋框架（下）](https://ithelp.ithome.com.tw/articles/10340019)
