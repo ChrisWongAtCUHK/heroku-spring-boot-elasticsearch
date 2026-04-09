@@ -7,7 +7,7 @@
   },
   "item": [
     {
-      "name": "insert",
+      "name": "insert 100",
       "request": {
         "method": "POST",
         "header": [],
@@ -33,7 +33,7 @@
       "response": []
     },
     {
-      "name": "students",
+      "name": "students 100",
       "protocolProfileBehavior": {
         "disableBodyPruning": true
       },
@@ -45,34 +45,13 @@
           "raw": "{\n    \"id\": \"102\",\n    \"email\": \"foo@gmail.com\",\n    \"password\": \"111111\",\n    \"authority\": \"GUEST\"\n}"
         },
         "url": {
-          "raw": "{{base_url}}/students?grade=2&sortFields=conductScore,name&sortOrders=desc,asc&from=0&size=30",
+          "raw": "{{base_url}}/students/100",
           "host": [
             "{{base_url}}"
           ],
           "path": [
-            "students"
-          ],
-          "query": [
-            {
-              "key": "grade",
-              "value": "2"
-            },
-            {
-              "key": "sortFields",
-              "value": "conductScore,name"
-            },
-            {
-              "key": "sortOrders",
-              "value": "desc,asc"
-            },
-            {
-              "key": "from",
-              "value": "0"
-            },
-            {
-              "key": "size",
-              "value": "30"
-            }
+            "students",
+            "100"
           ]
         }
       },
