@@ -7,6 +7,32 @@
   },
   "item": [
     {
+      "name": "insert",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"id\": \"100\",\n    \"name\": \"Vincent\",\n    \"grade\": 3,\n    \"department\": \"資訊管理系\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/students",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "students",
       "protocolProfileBehavior": {
         "disableBodyPruning": true
