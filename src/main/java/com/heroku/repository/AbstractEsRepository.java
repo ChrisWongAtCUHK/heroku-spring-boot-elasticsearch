@@ -4,17 +4,23 @@ import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 import com.heroku.model.EsDocument;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.SortOptions;
+import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.CreateRequest;
 import co.elastic.clients.elasticsearch.core.DeleteRequest;
 import co.elastic.clients.elasticsearch.core.GetRequest;
 import co.elastic.clients.elasticsearch.core.IndexRequest;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
 import co.elastic.clients.elasticsearch.core.bulk.CreateOperation;
+import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.elasticsearch.indices.CreateIndexRequest;
 import co.elastic.clients.elasticsearch.indices.DeleteIndexRequest;
 
@@ -134,6 +140,37 @@ public abstract class AbstractEsRepository<T extends EsDocument> {
         .operations(bulkCreateOperations)
         .build();
     execute(() -> client.bulk(bulkReq));
+  }
+
+  /**
+   * 搜尋 API 的使用方式
+   * 
+   * @param boolQuery
+   * @param sortOptions
+   * @param from
+   * @param size
+   * @return
+   */
+  public List<T> find(BoolQuery boolQuery, List<SortOptions> sortOptions, Integer from, Integer size) {
+    var searchReq = new SearchRequest.Builder()
+        .index(indexName)
+        .query(boolQuery._toQuery())
+        .sort(sortOptions)
+        .from(from)
+        .size(size)
+        .build();
+
+    return execute(() -> {
+      SearchResponse<T> searchRes = client.search(searchReq, docClz);
+      return searchRes
+          .hits()
+          .hits()
+          .stream()
+          .map(Hit::source)
+          .filter(Objects::nonNull)
+          .toList();
+
+    });
   }
 
   /**
