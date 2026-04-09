@@ -1,0 +1,56 @@
+{
+  "info": {
+    "_postman_id": "ac8cff81-ef29-4668-bff3-18602cf9d64e",
+    "name": "Elasticsearch Java API Client",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "20575236"
+  },
+  "item": [
+    {
+      "name": "students",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"id\": \"102\",\n    \"email\": \"foo@gmail.com\",\n    \"password\": \"111111\",\n    \"authority\": \"GUEST\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/students?grade=2&sortFields=conductScore,name&sortOrders=desc,asc&from=0&size=30",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "grade",
+              "value": "2"
+            },
+            {
+              "key": "sortFields",
+              "value": "conductScore,name"
+            },
+            {
+              "key": "sortOrders",
+              "value": "desc,asc"
+            },
+            {
+              "key": "from",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "30"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

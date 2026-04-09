@@ -13,7 +13,6 @@ import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.ExistsQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.MatchQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
-import co.elastic.clients.elasticsearch._types.query_dsl.RangeQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.TermQuery;
 import co.elastic.clients.json.JsonData;
 
@@ -79,17 +78,16 @@ public class SearchUtils {
    * @return
    */
   public static Query createRangeQuery(String field, Number gte, Number lte) {
-    var builder = new RangeQuery.Builder().field(field);
-
-    if (gte != null) {
-      builder.gte(JsonData.of(gte));
-    }
-
-    if (lte != null) {
-      builder.lte(JsonData.of(lte));
-    }
-
-    return builder.build()._toQuery();
+    return Query.of(q -> q
+        .range(r -> r
+            .untyped(u -> {
+              u.field(field); // 這裡的 field 是定義在 UntypedRangeQuery.Builder 裡的
+              if (gte != null)
+                u.gte(JsonData.of(gte));
+              if (lte != null)
+                u.lte(JsonData.of(lte));
+              return u;
+            })));
   }
 
   /**
@@ -101,17 +99,16 @@ public class SearchUtils {
    * @return
    */
   public static Query createRangeQuery(String field, LocalDate gte, LocalDate lte) {
-    var builder = new RangeQuery.Builder().field(field);
-
-    if (gte != null) {
-      builder.gte(JsonData.of(gte));
-    }
-
-    if (lte != null) {
-      builder.lte(JsonData.of(lte));
-    }
-
-    return builder.build()._toQuery();
+    return Query.of(q -> q
+        .range(r -> r
+            .untyped(u -> {
+              u.field(field); // 這裡的 field 是定義在 UntypedRangeQuery.Builder 裡的
+              if (gte != null)
+                u.gte(JsonData.of(gte));
+              if (lte != null)
+                u.lte(JsonData.of(lte));
+              return u;
+            })));
   }
 
   /**

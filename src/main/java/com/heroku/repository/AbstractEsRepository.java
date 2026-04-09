@@ -15,8 +15,10 @@ import com.heroku.parameter.RequestParameter;
 import com.heroku.util.SearchUtils;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.ElasticsearchException;
 import co.elastic.clients.elasticsearch._types.SortOptions;
 import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.CreateRequest;
 import co.elastic.clients.elasticsearch.core.DeleteRequest;
@@ -178,20 +180,34 @@ public abstract class AbstractEsRepository<T extends EsDocument> {
     });
   }
 
-  public List<T> search(RequestParameter param) {
+  public List<T> search(RequestParameter param, Class<T> clazz) {
     SearchRequest.Builder searchBuilder = new SearchRequest.Builder();
     BoolQuery.Builder queryBuilder = new BoolQuery.Builder();
     Map<String, Object> customizedParamMap = param.getCustomizedParamMap();
 
-    var searchReq = searchBuilder
-        .query(queryBuilder.build()._toQuery())
-        .build();
-
     // 排序
     assignSortOptions(param.getSortFields(), param.getSortOrders(), searchBuilder);
 
-    // TODO
-    return null;
+    // 相等條件
+    assignEqualCondition(customizedParamMap, queryBuilder);
+
+    try {
+      // 使用傳入的 clazz 替代 "T"
+      SearchResponse<T> response = client.search(searchBuilder
+          .index("your_index_name") // 務必指定 index
+          .query(queryBuilder.build()._toQuery())
+          .build(),
+          clazz);
+
+      // 提取結果並轉為 List<T>
+      return response.hits().hits().stream()
+          .map(Hit::source)
+          .filter(Objects::nonNull)
+          .toList();
+
+    } catch (ElasticsearchException | IOException e) {
+      return null;
+    }
   }
 
   /**
@@ -224,5 +240,14 @@ public abstract class AbstractEsRepository<T extends EsDocument> {
     }
 
     builder.sort(sortOptionList);
+  }
+
+  private void assignEqualCondition(Map<String, Object> paramMap, BoolQuery.Builder builder) {
+    paramMap.forEach((key, value) -> {
+      if (value != null) {
+        Query query = SearchUtils.createTermQuery(key, value);
+        builder.filter(query);
+      }
+    });
   }
 }

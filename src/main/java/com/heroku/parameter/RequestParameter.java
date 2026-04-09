@@ -25,11 +25,18 @@ public class RequestParameter {
   @JsonIgnore
   private List<String> sortOrders;
 
+  @JsonIgnore
   public Map<String, Object> getCustomizedParamMap() {
-    return new ObjectMapper().convertValue(
-        this,
-        new TypeReference<Map<String, Object>>() {
-        });
+    try {
+      var customizedParamMap = new ObjectMapper().convertValue(
+          this,
+          new TypeReference<Map<String, Object>>() {
+          });
+
+      return customizedParamMap;
+    } catch (Exception e) {
+      return null;
+    }
   }
 
   public String getSearchText() {

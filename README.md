@@ -2,13 +2,13 @@
 
 ## 快速開始 (使用 Docker)
 ```
-docker run -p 9200:9200 -p 9300:9300 -e "discovery.type=single-node" docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+docker run -p 9200:9200 -p 9300:9300 -e "discovery.type=single-node" docker.elastic.co/elasticsearch/elasticsearch:8.15.3
 ```
 ```
 docker exec -it <container_id> bin/elasticsearch-reset-password -u elastic
 ```
 ```
-curl -u elastic:<password> -k https://localhost:9200
+curl -u elastic:"<password>" -k https://localhost:9200
 
 ```
 

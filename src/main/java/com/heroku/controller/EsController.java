@@ -20,7 +20,7 @@ public class EsController {
 
   @GetMapping("/students")
   public ResponseEntity<List<Student>> search(@ModelAttribute StudentRequestParameter param) {
-    var students = studentEsRepository.search(param);
+    var students = studentEsRepository.search(param, Student.class);
     return ResponseEntity.ok(students);
   }
 }
