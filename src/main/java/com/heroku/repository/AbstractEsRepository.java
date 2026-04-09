@@ -2,11 +2,17 @@ package com.heroku.repository;
 
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
+import org.springframework.util.CollectionUtils;
+
 import com.heroku.model.EsDocument;
+import com.heroku.parameter.RequestParameter;
+import com.heroku.util.SearchUtils;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.SortOptions;
@@ -169,8 +175,23 @@ public abstract class AbstractEsRepository<T extends EsDocument> {
           .map(Hit::source)
           .filter(Objects::nonNull)
           .toList();
-
     });
+  }
+
+  public List<T> search(RequestParameter param) {
+    SearchRequest.Builder searchBuilder = new SearchRequest.Builder();
+    BoolQuery.Builder queryBuilder = new BoolQuery.Builder();
+    Map<String, Object> customizedParamMap = param.getCustomizedParamMap();
+
+    var searchReq = searchBuilder
+        .query(queryBuilder.build()._toQuery())
+        .build();
+
+    // 排序
+    assignSortOptions(param.getSortFields(), param.getSortOrders(), searchBuilder);
+
+    // TODO
+    return null;
   }
 
   /**
@@ -187,5 +208,21 @@ public abstract class AbstractEsRepository<T extends EsDocument> {
       // 範例為求方便，只簡單做例外處理
       throw new RuntimeException(e);
     }
+  }
+
+  private void assignSortOptions(List<String> sortFields, List<String> sortOrders, SearchRequest.Builder builder) {
+    if (CollectionUtils.isEmpty(sortFields) || CollectionUtils.isEmpty(sortOrders)) {
+      return;
+    }
+
+    var optionSize = Math.min(sortFields.size(), sortOrders.size());
+    var sortOptionList = new ArrayList<SortOptions>();
+    for (var i = 0; i < optionSize; i++) {
+      var sortOption = SearchUtils.createSortOption(
+          sortFields.get(i), sortOrders.get(i));
+      sortOptionList.add(sortOption);
+    }
+
+    builder.sort(sortOptionList);
   }
 }

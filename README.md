@@ -70,4 +70,18 @@ Query allQuery = new BoolQuery.Builder()
         ._toQuery();
 ```
 
-## 關鍵字搜尋（全文檢索）
+# [【Elasticsearch】使用 Java API Client 完成簡易搜尋框架（上）](https://ithelp.ithome.com.tw/articles/10339546)
+API 使用範例
+```
+GET http://localhost:5000/students
+?grade=2
+&sortFields=conductScore,name
+&sortOrder=desc,asc
+&from=0
+&size=30
+```
+以上 query string 的搜尋條件為：
+- 年級為 2
+- 第一排序方式為依操行分數遞減
+- 第二排序方式為依名字遞增
+- 分頁方式為取前 30 筆資料
